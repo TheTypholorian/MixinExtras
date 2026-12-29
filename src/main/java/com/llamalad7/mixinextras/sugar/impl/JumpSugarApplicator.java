@@ -34,7 +34,7 @@ class JumpSugarApplicator extends AbstractJumpSugarApplicator {
         AbstractInsnNode targetNode = targets.get(0);
 
         if (Annotations.getValue(sugar, "shiftBeforeStack", Boolean.FALSE)) {
-            Frame<BasicValue>[] frames = analyze(target);
+            Frame<JumpValue>[] frames = analyze(target);
             int index = target.method.instructions.indexOf(targetNode);
 
             while (frames[index].getStackSize() > 0) {

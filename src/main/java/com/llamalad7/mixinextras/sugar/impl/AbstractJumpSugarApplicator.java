@@ -1,5 +1,7 @@
 package com.llamalad7.mixinextras.sugar.impl;
 
+import com.llamalad7.mixinextras.expression.impl.flow.FlowInterpreter;
+import com.llamalad7.mixinextras.expression.impl.flow.FlowValue;
 import com.llamalad7.mixinextras.injector.StackExtension;
 import com.llamalad7.mixinextras.sugar.impl.jump.JumpInfoImpl;
 import com.llamalad7.mixinextras.sugar.jump.JumpInfo;
@@ -7,10 +9,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
-import org.objectweb.asm.tree.analysis.Analyzer;
-import org.objectweb.asm.tree.analysis.AnalyzerException;
-import org.objectweb.asm.tree.analysis.BasicValue;
-import org.objectweb.asm.tree.analysis.Frame;
+import org.objectweb.asm.tree.analysis.*;
 import org.objectweb.asm.util.TraceClassVisitor;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes;
 import org.spongepowered.asm.mixin.injection.struct.Target;
@@ -29,7 +28,7 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
         final Map<Integer, InsnList> locals = new HashMap<>();
         final Map<Integer, InsnList> stack = new HashMap<>();
         InjectionNodes.InjectionNode jumpTarget;
-        Frame<BasicValue> sourceFrame, targetFrame;
+        Frame<JumpValue> sourceFrame, targetFrame;
 
         protected void setJumpTarget(AbstractInsnNode insn, Target target) {
             if (!(insn instanceof LabelNode)) {
@@ -41,21 +40,24 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             jumpTarget = target.addInjectionNode(insn);
         }
 
+        // TODO
         protected void ensureFramesInitialized(Target target, InjectionNodes.InjectionNode node) {
             if (sourceFrame == null || targetFrame == null) {
                 if (jumpTarget == null) {
                     throw new SugarApplicationException("Jump target has not been initialized, this is a bug.");
                 }
 
-                Frame<BasicValue>[] frames = analyze(target);
+                Frame<JumpValue>[] frames = analyze(target);
 
                 targetFrame = frames[target.insns.indexOf(jumpTarget.getCurrentTarget())];
                 sourceFrame = frames[target.insns.indexOf(node.getCurrentTarget()) + 1];
 
-                for (int i = targetFrame.getStackSize() - 1; i >= 0; i--) {
-                    BasicValue value = targetFrame.getStack(i);
+                System.out.println("Jumping from " + sourceFrame + " to " + targetFrame);
 
-                    if (value.equals(BasicValue.UNINITIALIZED_VALUE)) {
+                for (int i = targetFrame.getStackSize() - 1; i >= 0; i--) {
+                    JumpValue value = targetFrame.getStack(i);
+
+                    if (value.type == null) {
                         throw new SugarApplicationException("Cannot jump to a target with uninitialized objects on the stack (ex. constructors). Set shiftBeforeStack to true in the Jump sugar to fix this.");
                     }
                 }
@@ -105,21 +107,8 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
         return 0;
     }
 
-    protected static Frame<BasicValue>[] analyze(Target target) {
-        List<Type> interfaces = null;
-        Type superType = null;
-
-        if (target.classNode.interfaces != null) {
-            interfaces = new ArrayList<>();
-            for (String iface : target.classNode.interfaces) {
-                interfaces.add(Type.getObjectType(iface));
-            }
-        }
-
-        if (target.classNode.superName != null) {
-            superType = Type.getObjectType(target.classNode.superName);
-        }
-
+    protected static Frame<JumpValue>[] analyze(Target target) {
+        // this isn't jank at all what are you talking about?
         int maxStack = target.method.maxStack;
         target.method.maxStack = -1;
 
@@ -127,13 +116,7 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             //target.classNode.accept(new TraceClassVisitor(new PrintWriter(System.out)));
             // org/spongepowered/asm/synthetic/args/Args$1
             //System.out.println("Funny type: " + ClassInfo.forType(Type.getType("Lorg/spongepowered/asm/synthetic/args/Args$1;"), ClassInfo.TypeLookup.ELEMENT_TYPE));
-            return new Analyzer<>(new MixinVerifier(
-                    ASM.API_VERSION,
-                    Type.getObjectType(target.classNode.name),
-                    superType,
-                    interfaces,
-                    (target.classNode.access & Opcodes.ACC_INTERFACE) != 0
-            )).analyze(target.classNode.name, target.method);
+            return new Analyzer<>(new JumpInterpreter()).analyze(target.classNode.name, target.method);
         } catch (AnalyzerException e) {
             throw new RuntimeException(e);
         } finally {
@@ -196,9 +179,9 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             after.add(new JumpInsnNode(Opcodes.IFEQ, notJumped));
 
             for (int i = perTarget.sourceFrame.getStackSize() - 1; i >= 0; i--) {
-                BasicValue value = perTarget.sourceFrame.getStack(i);
+                JumpValue value = perTarget.sourceFrame.getStack(i);
 
-                switch (value.getType().getSize()) {
+                switch (value.type.getSize()) {
                     case 1:
                         after.add(new InsnNode(Opcodes.POP));
                         break;
@@ -211,13 +194,13 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             }
 
             for (int i = 0; i < perTarget.targetFrame.getLocals(); i++) {
-                BasicValue value = perTarget.targetFrame.getLocal(i);
+                JumpValue value = perTarget.targetFrame.getLocal(i);
                 InsnList handler = perTarget.locals.get(i);
 
                 if (handler != null) {
                     after.add(handler);
-                } else if (value.getType() != null && !Objects.equals(perTarget.sourceFrame.getLocal(i).getType(), value.getType())) {
-                    switch (value.getType().getSort()) {
+                } else if (value.type != null && !Objects.equals(perTarget.sourceFrame.getLocal(i).type, value.type)) {
+                    switch (value.type.getSort()) {
                         case Type.BOOLEAN:
                         case Type.CHAR:
                         case Type.BYTE:
@@ -251,13 +234,13 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             }
 
             for (int i = 0; i < perTarget.targetFrame.getStackSize(); i++) {
-                BasicValue value = perTarget.targetFrame.getStack(i);
+                JumpValue value = perTarget.targetFrame.getStack(i);
                 InsnList handler = perTarget.stack.get(i);
 
                 if (handler != null) {
                     after.add(handler);
                 } else {
-                    switch (value.getType().getSort()) {
+                    switch (value.type.getSort()) {
                         case Type.BOOLEAN:
                         case Type.CHAR:
                         case Type.BYTE:
