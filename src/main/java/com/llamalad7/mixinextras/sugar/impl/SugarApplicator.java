@@ -16,7 +16,10 @@ import org.spongepowered.asm.mixin.injection.struct.Target;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 abstract class SugarApplicator {
     private static final Map<String, Class<? extends SugarApplicator>> MAP = new HashMap<>();

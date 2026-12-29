@@ -1,7 +1,5 @@
 package com.llamalad7.mixinextras.sugar.impl;
 
-import com.llamalad7.mixinextras.expression.impl.flow.FlowInterpreter;
-import com.llamalad7.mixinextras.expression.impl.flow.FlowValue;
 import com.llamalad7.mixinextras.injector.StackExtension;
 import com.llamalad7.mixinextras.sugar.impl.jump.JumpInfoImpl;
 import com.llamalad7.mixinextras.sugar.jump.JumpInfo;
@@ -9,15 +7,12 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
-import org.objectweb.asm.tree.analysis.*;
-import org.objectweb.asm.util.TraceClassVisitor;
+import org.objectweb.asm.tree.analysis.Analyzer;
+import org.objectweb.asm.tree.analysis.AnalyzerException;
+import org.objectweb.asm.tree.analysis.Frame;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes;
 import org.spongepowered.asm.mixin.injection.struct.Target;
-import org.spongepowered.asm.mixin.transformer.ClassInfo;
-import org.spongepowered.asm.util.asm.ASM;
-import org.spongepowered.asm.util.asm.MixinVerifier;
 
-import java.io.PrintWriter;
 import java.util.*;
 
 abstract class AbstractJumpSugarApplicator extends SugarApplicator {

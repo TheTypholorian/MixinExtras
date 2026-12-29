@@ -3,7 +3,6 @@ package com.llamalad7.mixinextras.config;
 import com.github.zafarkhaja.semver.Version;
 import com.google.gson.annotations.SerializedName;
 import com.llamalad7.mixinextras.service.MixinExtrasVersion;
-import org.spongepowered.asm.mixin.extensibility.IMixinConfig;
 
 /**
  * Our custom properties for a Mixin Config, declared inside the {@code "mixinextras"} JSON object.

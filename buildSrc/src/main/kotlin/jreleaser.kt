@@ -1,11 +1,11 @@
 import org.gradle.api.Project
 import org.gradle.api.file.Directory
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import org.gradle.kotlin.dsl.*
 import org.jreleaser.gradle.plugin.JReleaserExtension
 import org.jreleaser.gradle.plugin.tasks.AbstractJReleaserTask
 import org.jreleaser.model.Active
 import org.jreleaser.model.api.deploy.maven.MavenCentralMavenDeployer
-import org.gradle.kotlin.dsl.*
 
 fun Project.configureJReleaser(stagingDir: Directory) {
     apply(plugin = "org.jreleaser")

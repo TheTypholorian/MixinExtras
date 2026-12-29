@@ -3,7 +3,6 @@ package com.llamalad7.mixinextras.sugar.impl;
 import com.llamalad7.mixinextras.utils.CompatibilityHelper;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
-import org.objectweb.asm.tree.analysis.BasicValue;
 import org.objectweb.asm.tree.analysis.Frame;
 import org.spongepowered.asm.mixin.injection.InjectionPoint;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes;

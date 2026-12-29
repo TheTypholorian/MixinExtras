@@ -1,10 +1,10 @@
 package com.llamalad7.mixinextras.expression.impl;
 
+import com.llamalad7.mixinextras.expression.impl.ast.expressions.*;
+import com.llamalad7.mixinextras.expression.impl.ast.identifiers.*;
 import com.llamalad7.mixinextras.lib.grammar.expressions.ExpressionLexer;
 import com.llamalad7.mixinextras.lib.grammar.expressions.ExpressionParser;
 import com.llamalad7.mixinextras.lib.grammar.expressions.ExpressionParser.*;
-import com.llamalad7.mixinextras.expression.impl.ast.expressions.*;
-import com.llamalad7.mixinextras.expression.impl.ast.identifiers.*;
 import org.antlr.v4.runtime.*;
 import org.antlr.v4.runtime.atn.ATNConfigSet;
 import org.antlr.v4.runtime.dfa.DFA;

@@ -1,7 +1,7 @@
 package com.llamalad7.mixinextras.injector;
 
-import com.llamalad7.mixinextras.utils.CompatibilityHelper;
 import com.llamalad7.mixinextras.expression.impl.utils.ExpressionASMUtils;
+import com.llamalad7.mixinextras.utils.CompatibilityHelper;
 import org.objectweb.asm.Type;
 import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 

@@ -1,10 +1,10 @@
 package com.llamalad7.mixinextras.ap;
 
+import com.llamalad7.mixinextras.ap.expressions.DefinitionInfo;
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Definitions;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.expression.Expressions;
-import com.llamalad7.mixinextras.ap.expressions.DefinitionInfo;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValueInjectionInfo;
 import com.llamalad7.mixinextras.injector.ModifyReceiverInjectionInfo;
 import com.llamalad7.mixinextras.injector.ModifyReturnValueInjectionInfo;

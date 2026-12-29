@@ -3,19 +3,15 @@ package com.llamalad7.mixinextras.sugar.impl;
 import com.llamalad7.mixinextras.injector.StackExtension;
 import com.llamalad7.mixinextras.sugar.impl.ref.LocalRefClassGenerator;
 import com.llamalad7.mixinextras.sugar.impl.ref.LocalRefUtils;
-import com.llamalad7.mixinextras.utils.Decorations;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.VarInsnNode;
-import org.objectweb.asm.tree.analysis.BasicValue;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes.InjectionNode;
 import org.spongepowered.asm.mixin.injection.struct.Target;
 import org.spongepowered.asm.util.Annotations;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 class JumpStackSugarApplicator extends SugarApplicator {
     private final int stackIndex, jumpIndex;
