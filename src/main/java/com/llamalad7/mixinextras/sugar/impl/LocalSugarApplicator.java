@@ -113,12 +113,12 @@ class LocalSugarApplicator extends SugarApplicator {
 
             JumpValue targetValue = perTarget.targetFrame.getLocal(localIndex);
 
-            if (targetValue.type == null) {
+            if (targetValue.initialType == null) {
                 throw new AssertionError();
             }
 
-            if (!targetValue.type.equals(targetLocalType)) {
-                throw new SugarApplicationException("Wrong jump stack type, expected " + targetValue.type.getClassName() + " but got " + targetLocalType.getClassName());
+            if (!targetValue.initialType.equals(targetLocalType)) {
+                throw new SugarApplicationException("Wrong jump stack type, expected " + targetValue.initialType.getClassName() + " but got " + targetLocalType.getClassName());
             }
 
             String refImpl = LocalRefClassGenerator.getForJumpType(targetLocalType);

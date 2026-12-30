@@ -13,7 +13,10 @@ import org.objectweb.asm.tree.analysis.Frame;
 import org.spongepowered.asm.mixin.injection.struct.InjectionNodes;
 import org.spongepowered.asm.mixin.injection.struct.Target;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 abstract class AbstractJumpSugarApplicator extends SugarApplicator {
     public static final Type JUMP_INFO_TYPE = Type.getType(JumpInfo.class);
@@ -52,7 +55,7 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
                 for (int i = targetFrame.getStackSize() - 1; i >= 0; i--) {
                     JumpValue value = targetFrame.getStack(i);
 
-                    if (value.type == null) {
+                    if (value.initialType == null) {
                         throw new SugarApplicationException("Cannot jump to a target with uninitialized objects on the stack (ex. constructors). Set shiftBeforeStack to true in the Jump sugar to fix this.");
                     }
                 }
@@ -176,7 +179,7 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
             for (int i = perTarget.sourceFrame.getStackSize() - 1; i >= 0; i--) {
                 JumpValue value = perTarget.sourceFrame.getStack(i);
 
-                switch (value.type.getSize()) {
+                switch (value.getSize()) {
                     case 1:
                         after.add(new InsnNode(Opcodes.POP));
                         break;
@@ -194,36 +197,44 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
 
                 if (handler != null) {
                     after.add(handler);
-                } else if (value.type != null && !Objects.equals(perTarget.sourceFrame.getLocal(i).type, value.type)) {
-                    switch (value.type.getSort()) {
-                        case Type.BOOLEAN:
-                        case Type.CHAR:
-                        case Type.BYTE:
-                        case Type.SHORT:
-                        case Type.INT:
-                            after.add(new InsnNode(Opcodes.ICONST_0));
-                            after.add(new VarInsnNode(Opcodes.ISTORE, i));
-                            break;
+                } else {
+                    Type source = perTarget.sourceFrame.getLocal(i).initialType;
 
-                        case Type.LONG:
-                            after.add(new InsnNode(Opcodes.LCONST_0));
-                            after.add(new VarInsnNode(Opcodes.LSTORE, i));
-                            break;
+                    if (source != null && !value.isValid(source)) {
+                        if (i == 0) {
+                            System.out.println("THIS CHANGED from " + source + " to " + value);
+                        }
 
-                        case Type.FLOAT:
-                            after.add(new InsnNode(Opcodes.FCONST_0));
-                            after.add(new VarInsnNode(Opcodes.FSTORE, i));
-                            break;
+                        switch (value.initialType.getSort()) {
+                            case Type.BOOLEAN:
+                            case Type.CHAR:
+                            case Type.BYTE:
+                            case Type.SHORT:
+                            case Type.INT:
+                                after.add(new InsnNode(Opcodes.ICONST_0));
+                                after.add(new VarInsnNode(Opcodes.ISTORE, i));
+                                break;
 
-                        case Type.DOUBLE:
-                            after.add(new InsnNode(Opcodes.DCONST_0));
-                            after.add(new VarInsnNode(Opcodes.DSTORE, i));
-                            break;
+                            case Type.LONG:
+                                after.add(new InsnNode(Opcodes.LCONST_0));
+                                after.add(new VarInsnNode(Opcodes.LSTORE, i));
+                                break;
 
-                        default:
-                            after.add(new InsnNode(Opcodes.ACONST_NULL));
-                            after.add(new VarInsnNode(Opcodes.ASTORE, i));
-                            break;
+                            case Type.FLOAT:
+                                after.add(new InsnNode(Opcodes.FCONST_0));
+                                after.add(new VarInsnNode(Opcodes.FSTORE, i));
+                                break;
+
+                            case Type.DOUBLE:
+                                after.add(new InsnNode(Opcodes.DCONST_0));
+                                after.add(new VarInsnNode(Opcodes.DSTORE, i));
+                                break;
+
+                            default:
+                                after.add(new InsnNode(Opcodes.ACONST_NULL));
+                                after.add(new VarInsnNode(Opcodes.ASTORE, i));
+                                break;
+                        }
                     }
                 }
             }
@@ -235,7 +246,7 @@ abstract class AbstractJumpSugarApplicator extends SugarApplicator {
                 if (handler != null) {
                     after.add(handler);
                 } else {
-                    switch (value.type.getSort()) {
+                    switch (value.initialType.getSort()) {
                         case Type.BOOLEAN:
                         case Type.CHAR:
                         case Type.BYTE:

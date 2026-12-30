@@ -155,7 +155,7 @@ public class JumpInterpreter extends Interpreter<JumpValue> {
             case PUTSTATIC:
                 return null;
             case GETFIELD:
-                value.atMost(Type.getObjectType(((FieldInsnNode) insn).owner));
+                value.usedAs(Type.getObjectType(((FieldInsnNode) insn).owner));
                 return newValue(Type.getType(((FieldInsnNode) insn).desc));
             case NEWARRAY:
                 switch (((IntInsnNode) insn).operand) {
@@ -288,11 +288,12 @@ public class JumpInterpreter extends Interpreter<JumpValue> {
                 }
 
                 if (offset == 1) {
-                    values.get(0).atMost(Type.getObjectType(method.owner));
+                    Type other = Type.getObjectType(method.owner);
+                    values.get(0).usedAs(other);
                 }
 
                 for (int i = 0; i < args.length; i++) {
-                    values.get(i + offset).atMost(args[i]);
+                    values.get(i + offset).usedAs(args[i]);
                 }
 
                 return newValue(Type.getReturnType(method.desc));
@@ -306,7 +307,7 @@ public class JumpInterpreter extends Interpreter<JumpValue> {
                 }
 
                 for (int i = 0; i < args.length; i++) {
-                    values.get(i).atMost(args[i]);
+                    values.get(i).usedAs(args[i]);
                 }
 
                 return newValue(Type.getReturnType(dynamic.desc));
@@ -325,7 +326,7 @@ public class JumpInterpreter extends Interpreter<JumpValue> {
 
     @Override
     public JumpValue merge(final JumpValue v, final JumpValue w) {
-        v.atMost(w.type);
+        //v.merge(w.type);
         return v;
     }
 }
